@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { PerlinNoiseGenerator } from '@/utils/perlinNoise'
 import { getAssetPath } from '@/utils/assetPath'
+import { isMobileDevice } from '@/utils/mobileDetect'
 
 export type BiomeType = 'titicaca' | 'easter_island' | 'constellations' | 'aconcagua' | 'antarctica'
 
@@ -725,6 +726,6 @@ export class ChunkManager {
 }
 
 // Precargar inmediatamente el DEM satelital de Aconcagua en el cliente al importar el módulo
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isMobileDevice()) {
   ChunkManager.loadAconcaguaDEM()
 }
