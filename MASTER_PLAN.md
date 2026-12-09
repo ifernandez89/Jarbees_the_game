@@ -362,7 +362,7 @@ Tap en pantalla     → Pausa
 **Archivo `.github/FUNDING.yml`:**
 ```yaml
 github: [tu_usuario_github]
-custom: ["https://cafecito.app/tu_usuario", "CBU: 0000003100012345678901"]
+custom: ["https://cafecito.app/ifernandez89"]
 ```
 
 ### Opción 2: CBU Directo

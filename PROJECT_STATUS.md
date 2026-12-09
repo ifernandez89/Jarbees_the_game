@@ -199,7 +199,7 @@
 
 ### Estado Actual
 - [ ] GitHub Sponsors configurado
-- [ ] Cafecito.app configurado
+- [x] Cafecito.app configurado
 - [ ] PayPal configurado
 - [ ] CBU agregado a `/donate`
 

@@ -87,7 +87,7 @@ Si querés recibir donaciones en tu propio proyecto:
    - Crear archivo `.github/FUNDING.yml`:
      ```yaml
      github: [tu_usuario]
-     custom: ["https://cafecito.app/tu_usuario"]
+     custom: ["https://cafecito.app/ifernandez89"]
      ```
 
 4. **Recibir pagos:**
@@ -125,7 +125,7 @@ Banco: [Banco Provincia / Mercado Pago / etc.]
 
 ### Plataforma argentina de donaciones
 
-**URL:** https://cafecito.app/[tu_usuario]
+**URL:** https://cafecito.app/ifernandez89
 
 **Ventajas:**
 - Acepta tarjetas argentinas
@@ -135,7 +135,7 @@ Banco: [Banco Provincia / Mercado Pago / etc.]
 
 **Cómo donar:**
 1. Entrar al link
-2. Elegir cantidad de "cafecitos" ($200 ARS c/u)
+2. Elegir la cantidad de Cafecitos (ARS $100 cada uno al momento de verificar)
 3. Pagar con tarjeta o MercadoPago
 4. ¡Listo!
 
@@ -247,7 +247,7 @@ Actualmente no, pero considerando agregar Bitcoin/ETH en el futuro.
 ## 🔗 Enlaces Rápidos
 
 - **Donar vía GitHub Sponsors:** https://github.com/sponsors/[tu_usuario]
-- **Donar vía Cafecito:** https://cafecito.app/[tu_usuario]
+- **Donar vía Cafecito:** https://cafecito.app/ifernandez89
 - **Repositorio del Juego:** https://github.com/[tu_usuario]/jarbees-the-game
 - **Jugar Online:** https://jarbees-game.vercel.app (próximamente)
 

@@ -133,7 +133,7 @@ Banco: [Tu banco]
 ```
 
 ### ☕ Cafecito.app
-https://cafecito.app/[tu_usuario]
+https://cafecito.app/ifernandez89
 
 **[Ver guía completa de donaciones →](./DONATION_GUIDE.md)**
 

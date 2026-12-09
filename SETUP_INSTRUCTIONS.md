@@ -134,7 +134,7 @@ NEXT_PUBLIC_ALIAS=tu.alias.mp
 NEXT_PUBLIC_BANK_NAME=Banco Provincia
 
 # Cafecito
-NEXT_PUBLIC_CAFECITO_URL=https://cafecito.app/tu_usuario
+NEXT_PUBLIC_CAFECITO_URL=https://cafecito.app/ifernandez89
 
 # PayPal
 NEXT_PUBLIC_PAYPAL_ME_URL=https://paypal.me/TuUsuario
