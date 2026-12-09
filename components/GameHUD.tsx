@@ -6,7 +6,7 @@ import { useDayNightCycle } from '@/hooks/useDayNightCycle'
 import { CHARACTER_PROFILES } from '@/types/characters'
 import { useIsLocal } from '@/utils/environment'
 
-export function GameHUD() {
+export function GameHUD({ mobile }: { mobile: boolean }) {
   const isLocal = useIsLocal()
   const isPaused = useGameStore((state) => state.isPaused)
   const velocity = useGameStore((state) => state.velocity)
@@ -41,7 +41,7 @@ export function GameHUD() {
   const timeOfDay = useDayNightCycle(dayNightEnabled)
 
   const currentProfile = CHARACTER_PROFILES[selectedCharacter] || CHARACTER_PROFILES.bee
-  const allCharacters = Object.values(CHARACTER_PROFILES)
+  const allCharacters = Object.values(CHARACTER_PROFILES).filter((char) => !mobile || char.id !== 'iron_man')
 
   // Íconos según hora del día
   const timeIcons = {
@@ -155,24 +155,26 @@ export function GameHUD() {
             <span style={{ opacity: 0.6, fontSize: '0.6rem' }}>[U]</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => useGameStore.getState().setPosition([0, 2.0, 0])}
-            className="hud-micro-btn"
-            style={{
-              background: 'rgba(56, 189, 248, 0.15)',
-              border: '1px solid rgba(56, 189, 248, 0.5)',
-              color: '#38BDF8',
-            }}
-            title="Base de Auren · Antártida Polar (Valle de Taylor) [B]"
-          >
-            <span>❄️ Antártida</span>
-            <span style={{ opacity: 0.6, fontSize: '0.6rem' }}>[B]</span>
-          </button>
+          {!mobile && (
+            <button
+              type="button"
+              onClick={() => useGameStore.getState().setPosition([0, 2.0, 0])}
+              className="hud-micro-btn"
+              style={{
+                background: 'rgba(56, 189, 248, 0.15)',
+                border: '1px solid rgba(56, 189, 248, 0.5)',
+                color: '#38BDF8',
+              }}
+              title="Base de Auren · Antártida Polar (Valle de Taylor) [B]"
+            >
+              <span>❄️ Antártida</span>
+              <span style={{ opacity: 0.6, fontSize: '0.6rem' }}>[B]</span>
+            </button>
+          )}
         </div>
 
         {/* Panel de Mapas Simplificado y Compacto */}
-        {isLocal && (
+        {isLocal && !mobile && (
           <div
             style={{ display: 'flex', flexDirection: 'column', gap: 3, pointerEvents: 'auto' }}
             onPointerDown={(e) => e.stopPropagation()}
@@ -559,19 +561,23 @@ export function GameHUD() {
                     <kbd className="hud-kbd">V</kbd>
                     <span>Velo {isPhaseVeilActive ? 'ACTIVO' : 'OFF'}</span>
                   </button>
-                  <span className="hud-kbd-divider" />
-                  <button
-                    className={`hud-kbd-toggle ${isHoloMapActive ? 'active' : ''}`}
-                    onClick={toggleHoloMap}
-                    title="Alternar Mapa Holográfico Táctico AR Flotante [M o N]"
-                    style={{
-                      borderColor: isHoloMapActive ? '#00f0ff' : undefined,
-                      color: isHoloMapActive ? '#00f0ff' : undefined,
-                    }}
-                  >
-                    <kbd className="hud-kbd">M</kbd>
-                    <span>MAPA AR {isHoloMapActive ? 'ON' : 'OFF'}</span>
-                  </button>
+                  {!mobile && (
+                    <>
+                      <span className="hud-kbd-divider" />
+                      <button
+                        className={`hud-kbd-toggle ${isHoloMapActive ? 'active' : ''}`}
+                        onClick={toggleHoloMap}
+                        title="Alternar Mapa Holográfico Táctico AR Flotante [M o N]"
+                        style={{
+                          borderColor: isHoloMapActive ? '#00f0ff' : undefined,
+                          color: isHoloMapActive ? '#00f0ff' : undefined,
+                        }}
+                      >
+                        <kbd className="hud-kbd">M</kbd>
+                        <span>MAPA AR {isHoloMapActive ? 'ON' : 'OFF'}</span>
+                      </button>
+                    </>
+                  )}
                   <span className="hud-kbd-divider" />
                   <span className="hud-kbd-group">
                     <kbd className="hud-kbd">1-5</kbd>
@@ -621,19 +627,23 @@ export function GameHUD() {
                     <kbd className="hud-kbd">V</kbd>
                     <span>Velo {isPhaseVeilActive ? 'ACTIVO' : 'OFF'}</span>
                   </button>
-                  <span className="hud-kbd-divider" />
-                  <button
-                    className={`hud-kbd-toggle ${isHoloMapActive ? 'active' : ''}`}
-                    onClick={toggleHoloMap}
-                    title="Alternar Mapa Holográfico Táctico AR Flotante [M o N]"
-                    style={{
-                      borderColor: isHoloMapActive ? '#00f0ff' : undefined,
-                      color: isHoloMapActive ? '#00f0ff' : undefined,
-                    }}
-                  >
-                    <kbd className="hud-kbd">M</kbd>
-                    <span>MAPA AR {isHoloMapActive ? 'ON' : 'OFF'}</span>
-                  </button>
+                  {!mobile && (
+                    <>
+                      <span className="hud-kbd-divider" />
+                      <button
+                        className={`hud-kbd-toggle ${isHoloMapActive ? 'active' : ''}`}
+                        onClick={toggleHoloMap}
+                        title="Alternar Mapa Holográfico Táctico AR Flotante [M o N]"
+                        style={{
+                          borderColor: isHoloMapActive ? '#00f0ff' : undefined,
+                          color: isHoloMapActive ? '#00f0ff' : undefined,
+                        }}
+                      >
+                        <kbd className="hud-kbd">M</kbd>
+                        <span>MAPA AR {isHoloMapActive ? 'ON' : 'OFF'}</span>
+                      </button>
+                    </>
+                  )}
                   <span className="hud-kbd-divider" />
                   <span className="hud-kbd-group">
                     <kbd className="hud-kbd">1-5</kbd>
@@ -661,19 +671,23 @@ export function GameHUD() {
                   <kbd className="hud-kbd">Espacio / Shift</kbd>
                   <span className="hud-kbd-label">Subir / Bajar</span>
                 </span>
-                <span className="hud-kbd-divider" />
-                <button
-                  className={`hud-kbd-toggle ${isHoloMapActive ? 'active' : ''}`}
-                  onClick={toggleHoloMap}
-                  title="Alternar Mapa Holográfico Táctico AR Flotante [M o N]"
-                  style={{
-                    borderColor: isHoloMapActive ? '#00f0ff' : undefined,
-                    color: isHoloMapActive ? '#00f0ff' : undefined,
-                  }}
-                >
-                  <kbd className="hud-kbd">M</kbd>
-                  <span>MAPA AR {isHoloMapActive ? 'ON' : 'OFF'}</span>
-                </button>
+                {!mobile && (
+                  <>
+                    <span className="hud-kbd-divider" />
+                    <button
+                      className={`hud-kbd-toggle ${isHoloMapActive ? 'active' : ''}`}
+                      onClick={toggleHoloMap}
+                      title="Alternar Mapa Holográfico Táctico AR Flotante [M o N]"
+                      style={{
+                        borderColor: isHoloMapActive ? '#00f0ff' : undefined,
+                        color: isHoloMapActive ? '#00f0ff' : undefined,
+                      }}
+                    >
+                      <kbd className="hud-kbd">M</kbd>
+                      <span>MAPA AR {isHoloMapActive ? 'ON' : 'OFF'}</span>
+                    </button>
+                  </>
+                )}
                 <span className="hud-kbd-divider" />
                 <span className="hud-kbd-group">
                   <kbd className="hud-kbd">U</kbd>

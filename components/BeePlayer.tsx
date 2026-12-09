@@ -8,6 +8,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { useGameStore, type SuitActionEmote } from '@/store/gameStore'
 import { getAudioManager } from '@/hooks/useAudio'
 import { getAssetPath } from '@/utils/assetPath'
+import { isMobileDevice } from '@/utils/mobileDetect'
 import { CHARACTER_PROFILES, CharacterId } from '@/types/characters'
 import { FlightDynamics, flightRuntime } from '@/systems/FlightDynamics'
 import { AureliumPhaseController, injectAureliumPhaseVeil } from '@/systems/AureliumPhaseShader'
@@ -21,6 +22,7 @@ type GLTFResult = GLTF & {
 
 interface BeePlayerProps {
   modelPath?: string
+  mobile?: boolean
 }
 
 /** Techo de vuelo de la armadura JarBees (m). Los demás personajes conservan su límite de 82 m. */
@@ -938,10 +940,52 @@ function ProceduralBee() {
 /**
  * Renderizador del personaje activo
  */
-function ActiveCharacterModel({ characterId }: { characterId: CharacterId }) {
+function LightweightHummingbird() {
+  const leftWing = useRef<THREE.Group>(null!)
+  const rightWing = useRef<THREE.Group>(null!)
+  const isPaused = useGameStore((state) => state.isPaused)
+
+  useFrame(({ clock }) => {
+    if (isPaused) return
+    const flap = Math.sin(clock.elapsedTime * 62) * 0.9
+    leftWing.current.rotation.z = -flap
+    rightWing.current.rotation.z = flap
+  })
+
+  return (
+    <group>
+      <mesh scale={[0.11, 0.10, 0.20]}>
+        <sphereGeometry args={[1, 12, 8]} />
+        <meshLambertMaterial color="#15896f" />
+      </mesh>
+      <mesh position={[0, 0.07, -0.15]}>
+        <sphereGeometry args={[0.08, 12, 8]} />
+        <meshLambertMaterial color="#36baa5" />
+      </mesh>
+      <mesh position={[0, 0.06, -0.28]} rotation={[-Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.022, 0.16, 8]} />
+        <meshLambertMaterial color="#303b3e" />
+      </mesh>
+      <mesh position={[0, -0.02, 0.20]} scale={[0.058, 0.025, 0.13]}>
+        <sphereGeometry args={[1, 10, 6]} />
+        <meshLambertMaterial color="#155e63" />
+      </mesh>
+      {([-1, 1] as const).map((side) => (
+        <group key={side} ref={side < 0 ? leftWing : rightWing} position={[side * 0.07, 0.03, 0]}>
+          <mesh position={[side * 0.14, 0, 0.025]} scale={[0.18, 0.015, 0.073]}>
+            <sphereGeometry args={[1, 10, 6]} />
+            <meshLambertMaterial color="#3c797b" />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  )
+}
+
+function ActiveCharacterModel({ characterId, mobile }: { characterId: CharacterId; mobile: boolean }) {
   switch (characterId) {
     case 'colibri':
-      return <ColibriPlayerModel />
+      return mobile ? <LightweightHummingbird /> : <ColibriPlayerModel />
     case 'butterfly':
       return <ButterflyPlayerModel />
     case 'iron_man':
@@ -958,7 +1002,7 @@ function ActiveCharacterModel({ characterId }: { characterId: CharacterId }) {
  * - Mismas mecánicas de vuelo suaves y reactivas: W/S para avance/freno, A/D para giro, Espacio/Shift para altitud.
  * - Inclinación aerodinámica, modulación sonora y balanceo adaptados al perfil del personaje.
  */
-export function BeePlayer({ modelPath = '/models/bee.jb3d' }: BeePlayerProps) {
+export function BeePlayer({ modelPath = '/models/bee.jb3d', mobile = false }: BeePlayerProps) {
   const groupRef = useRef<THREE.Group>(null!)
   const modelAnchorRef = useRef<THREE.Group>(null!)
   const velocityRef = useRef(0)
@@ -974,7 +1018,7 @@ export function BeePlayer({ modelPath = '/models/bee.jb3d' }: BeePlayerProps) {
   // Estado del juego
   const controls = useGameStore((state) => state.controls)
   const isPaused = useGameStore((state) => state.isPaused)
-  const selectedCharacter = useGameStore((state) => state.selectedCharacter)
+  const selectedCharacter = useGameStore((state) => mobile && state.selectedCharacter === 'iron_man' ? 'bee' : state.selectedCharacter)
   const setPosition = useGameStore((state) => state.setPosition)
   const setRotation = useGameStore((state) => state.setRotation)
   const updateDistanceTraveled = useGameStore((state) => state.updateDistanceTraveled)
@@ -1412,7 +1456,7 @@ export function BeePlayer({ modelPath = '/models/bee.jb3d' }: BeePlayerProps) {
       <group ref={modelAnchorRef}>
         <ModelErrorBoundary fallback={<ProceduralBee />}>
           <Suspense fallback={<ProceduralBee />}>
-            <ActiveCharacterModel characterId={selectedCharacter} />
+            <ActiveCharacterModel characterId={selectedCharacter} mobile={mobile} />
           </Suspense>
         </ModelErrorBoundary>
       </group>
@@ -1422,11 +1466,13 @@ export function BeePlayer({ modelPath = '/models/bee.jb3d' }: BeePlayerProps) {
 
 // Precarga de modelos cifrados para cambio instantáneo
 try {
-  useSecureGLTF.preload(getAssetPath('/models/bee.jb3d'))
-  useSecureGLTF.preload(getAssetPath('/models/colibri.jb3d'))
-  useSecureGLTF.preload(getAssetPath('/models/butterfly.jb3d'))
-  useSecureGLTF.preload(getAssetPath('/models/jarbees_suit.jb3d'))
-  useSecureGLTF.preload(getAssetPath('/models/iron_man.jb3d'))
+  if (typeof window !== 'undefined' && !isMobileDevice()) {
+    useSecureGLTF.preload(getAssetPath('/models/bee.jb3d'))
+    useSecureGLTF.preload(getAssetPath('/models/colibri.jb3d'))
+    useSecureGLTF.preload(getAssetPath('/models/butterfly.jb3d'))
+    useSecureGLTF.preload(getAssetPath('/models/jarbees_suit.jb3d'))
+    useSecureGLTF.preload(getAssetPath('/models/iron_man.jb3d'))
+  }
 } catch {
   // Ignorar errores en precarga estática
 }

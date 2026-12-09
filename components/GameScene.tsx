@@ -28,14 +28,14 @@ import { VillaAurenHub } from './VillaAurenHub'
 import { CSAssaultWorld } from './CSAssaultWorld'
 
 // Componente de la escena 3D
-function Scene() {
+function Scene({ mobile }: { mobile: boolean }) {
   const { scene } = useThree()
 
   // Activar controles de teclado
-  useGameControls()
+  useGameControls(mobile)
   
   // Inicializar sistema de audio
-  useAudio()
+  useAudio(mobile)
   
   const dayNightEnabled = useGameStore((state) => state.dayNightEnabled)
   const dayNightSpeed = useGameStore((state) => state.dayNightSpeed)
@@ -59,12 +59,27 @@ function Scene() {
   return (
     <>
       {/* Sistema de cielo dinámico (Sol, Luna, Bóveda, Estrellas, Constelaciones y Nubes) */}
-      <DynamicSky enabled={dayNightEnabled} speed={dayNightSpeed} />
+      {mobile ? (
+        <>
+          <ambientLight intensity={0.75} />
+          <directionalLight position={[5, 10, 4]} intensity={1.8} />
+        </>
+      ) : (
+        <DynamicSky enabled={dayNightEnabled} speed={dayNightSpeed} />
+      )}
       
       {/* Sistema de clima dinámico (niebla atmosférica y partículas de viento) */}
-      <WeatherSystem enabled={dayNightEnabled} />
+      {!mobile && <WeatherSystem enabled={dayNightEnabled} />}
 
-      {activeWorldScenario === 'sanctuary_infinite' ? (
+      {mobile ? (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[1000, 1000]} />
+            <meshLambertMaterial color="#43644c" />
+          </mesh>
+          <AmbientWildlife mobile />
+        </>
+      ) : activeWorldScenario === 'sanctuary_infinite' ? (
         <>
           {/* Terreno infinito procedural reactivo con árboles y rocas */}
           <InfiniteTerrain biome={currentBiome} seed={12345} />
@@ -88,16 +103,16 @@ function Scene() {
       )}
 
       {/* Abeja jugadora con fallback instantáneo y modelo 3D */}
-      <BeePlayer />
+      <BeePlayer mobile={mobile} />
 
       {/* Efectos audiovisuales de vuelo aerodinámico (estelas, cono Mach, ondas de choque y audio procedural) */}
       <FlightEffects />
 
       {/* Mapa Holográfico Táctico AR Flotante a la altura de la cadera (Guía de Rutas y Sitios Reales) */}
-      <HoloTacticalOverlay />
+      {!mobile && <HoloTacticalOverlay />}
 
       {/* Baliza Holográfica 3D sobre la Cumbre Objetivo del Auren Navigation System (ANS) */}
-      <PeakBeacon3D />
+      {!mobile && <PeakBeacon3D />}
 
       {/* Cámara en tercera persona */}
       <FollowCamera />
@@ -105,8 +120,14 @@ function Scene() {
   )
 }
 
-export default function GameScene() {
+export default function GameScene({ mobile }: { mobile: boolean }) {
   const enableStats = process.env.NEXT_PUBLIC_ENABLE_STATS === 'true'
+
+  useEffect(() => {
+    if (mobile && useGameStore.getState().selectedCharacter === 'iron_man') {
+      useGameStore.getState().setSelectedCharacter('bee')
+    }
+  }, [mobile])
 
   // Prevenir scroll y gestos del navegador móvil en la página del juego
   useEffect(() => {
@@ -127,7 +148,8 @@ export default function GameScene() {
           near: 0.1,
           far: 1000,
         }}
-        shadows
+        shadows={!mobile}
+        dpr={mobile ? 1 : undefined}
         style={{
           width: '100vw',
           height: '100vh',
@@ -141,17 +163,17 @@ export default function GameScene() {
         <color attach="background" args={['#5aa2f0']} />
 
         <Suspense fallback={null}>
-          <Scene />
+          <Scene mobile={mobile} />
         </Suspense>
         
         {enableStats && <Stats />}
       </Canvas>
 
       {/* HUD del juego */}
-      <GameHUD />
+      <GameHUD mobile={mobile} />
 
       {/* Brújula Horizontal Táctica Auren Navigation System (ANS - Dune UI Concept) */}
-      <AurenCompassHUD />
+      {!mobile && <AurenCompassHUD />}
 
       {/* Controles táctiles para móvil */}
       <MobileTouchControls />

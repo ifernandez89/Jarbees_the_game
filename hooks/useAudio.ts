@@ -9,7 +9,7 @@ import { getAssetPath } from '@/utils/assetPath'
 let globalAudioManager: AudioManager | null = null
 let globalAudioListener: THREE.AudioListener | null = null
 
-export function useAudio() {
+export function useAudio(mobile: boolean) {
   const { camera } = useThree()
   const audioManagerRef = useRef<AudioManager | null>(null)
   const isPaused = useGameStore((state) => state.isPaused)
@@ -37,7 +37,7 @@ export function useAudio() {
       audioManagerRef.current = globalAudioManager
       
       // Cargar todos los audios del juego
-      loadGameAudio(globalAudioManager)
+      loadGameAudio(globalAudioManager, mobile)
     } else {
       audioManagerRef.current = globalAudioManager
     }
@@ -45,7 +45,7 @@ export function useAudio() {
     return () => {
       // No desconectar al desmontar para preservar audio de fondo continuo en navegación
     }
-  }, [camera])
+  }, [camera, mobile])
 
   // Sincronizar volúmenes de Zustand con AudioManager
   useEffect(() => {
@@ -85,7 +85,7 @@ export function useAudio() {
 /**
  * Cargar todos los audios del juego e iniciar ambiente
  */
-async function loadGameAudio(manager: AudioManager) {
+async function loadGameAudio(manager: AudioManager, mobile: boolean) {
   try {
     console.log('🎵 Iniciando carga de audios de JarBees...')
 
@@ -96,8 +96,10 @@ async function loadGameAudio(manager: AudioManager) {
     await manager.loadSound('bee_buzz', getAssetPath('/audio/bee_buzz.wav'), { loop: true, volume: 0.08 })
     await manager.loadSound('colibri_flutter', getAssetPath('/audio/colibri_flutter.wav'), { loop: true, volume: 0.0 })
     await manager.loadSound('butterfly_flutter', getAssetPath('/audio/butterfly_flutter.wav'), { loop: true, volume: 0.0 })
-    await manager.loadSound('auren_flight', getAssetPath('/audio/auren_flight.wav'), { loop: true, volume: 0.0 })
-    await manager.loadSound('iron_man_thruster', getAssetPath('/audio/iron_man_thruster.wav'), { loop: true, volume: 0.0 })
+    if (!mobile) {
+      await manager.loadSound('auren_flight', getAssetPath('/audio/auren_flight.wav'), { loop: true, volume: 0.0 })
+      await manager.loadSound('iron_man_thruster', getAssetPath('/audio/iron_man_thruster.wav'), { loop: true, volume: 0.0 })
+    }
     await manager.loadSound('wind', getAssetPath('/audio/wind_loop.wav'), { loop: true, volume: 0.05 })
     await manager.loadSound('pause', getAssetPath('/audio/pause.wav'), { loop: false, volume: 0.4 })
 
@@ -105,8 +107,10 @@ async function loadGameAudio(manager: AudioManager) {
     manager.playLoop('bee_buzz', 0.0)
     manager.playLoop('colibri_flutter', 0.0)
     manager.playLoop('butterfly_flutter', 0.0)
-    manager.playLoop('auren_flight', 0.0)
-    manager.playLoop('iron_man_thruster', 0.0)
+    if (!mobile) {
+      manager.playLoop('auren_flight', 0.0)
+      manager.playLoop('iron_man_thruster', 0.0)
+    }
     manager.playLoop('wind', 0.0)
   } catch (error) {
     console.warn('⚠️ Nota sobre carga de audios:', error)

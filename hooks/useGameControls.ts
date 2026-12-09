@@ -2,13 +2,14 @@ import { useEffect } from 'react'
 import { useGameStore } from '@/store/gameStore'
 import { isLocalEnvironment } from '@/utils/environment'
 
-export function useGameControls() {
+export function useGameControls(mobile: boolean) {
   const setControls = useGameStore((state) => state.setControls)
   const setPaused = useGameStore((state) => state.setPaused)
   const isPaused = useGameStore((state) => state.isPaused)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (mobile && ['KeyM', 'KeyN', 'KeyO', 'KeyB', 'KeyY'].includes(e.code)) return
       // Pausa con ESC, ENTER o P
       if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'KeyP') {
         e.preventDefault()
@@ -288,5 +289,5 @@ export function useGameControls() {
       window.removeEventListener('keyup', handleKeyUp)
       window.removeEventListener('blur', handleBlur)
     }
-  }, [setControls, setPaused, isPaused])
+  }, [setControls, setPaused, isPaused, mobile])
 }

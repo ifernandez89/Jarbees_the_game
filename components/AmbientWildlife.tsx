@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { useGameStore } from '@/store/gameStore'
 import { getAssetPath } from '@/utils/assetPath'
+import { isMobileDevice } from '@/utils/mobileDetect'
 import type { GLTF } from 'three-stdlib'
 
 type GLTFResult = GLTF & {
@@ -298,22 +299,24 @@ function ButterflyEntity({
  * Fauna voladora ambiental activa en el infinito
  * Los colibríes y mariposas se mantienen dinámicamente en el campo de visión de la abeja.
  */
-export function AmbientWildlife() {
+export function AmbientWildlife({ mobile = false }: { mobile?: boolean }) {
   return (
     <group>
       {/* Colibríes activos al frente */}
-      <WildlifeErrorBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <HummingbirdEntity relativeAngle={0.6} speedFactor={1.1} flightSeed={1.23} />
-          <HummingbirdEntity relativeAngle={-0.8} speedFactor={0.9} flightSeed={4.56} />
-        </Suspense>
-      </WildlifeErrorBoundary>
+      {!mobile && (
+        <WildlifeErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <HummingbirdEntity relativeAngle={0.6} speedFactor={1.1} flightSeed={1.23} />
+            <HummingbirdEntity relativeAngle={-0.8} speedFactor={0.9} flightSeed={4.56} />
+          </Suspense>
+        </WildlifeErrorBoundary>
+      )}
 
       {/* Mariposas activas al frente */}
       <WildlifeErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <ButterflyEntity relativeAngle={-0.5} speedFactor={1.0} flightSeed={2.34} />
-          <ButterflyEntity relativeAngle={0.7} speedFactor={0.85} flightSeed={5.67} />
+          {!mobile && <ButterflyEntity relativeAngle={0.7} speedFactor={0.85} flightSeed={5.67} />}
         </Suspense>
       </WildlifeErrorBoundary>
     </group>
@@ -321,8 +324,10 @@ export function AmbientWildlife() {
 }
 
 try {
-  useSecureGLTF.preload(getAssetPath('/models/colibri.jb3d'))
-  useSecureGLTF.preload(getAssetPath('/models/butterfly.jb3d'))
+  if (typeof window !== 'undefined' && !isMobileDevice()) {
+    useSecureGLTF.preload(getAssetPath('/models/colibri.jb3d'))
+    useSecureGLTF.preload(getAssetPath('/models/butterfly.jb3d'))
+  }
 } catch {
   // Ignorar en SSR
 }

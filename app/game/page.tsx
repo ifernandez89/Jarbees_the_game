@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { useState, useEffect } from 'react'
+import { isMobileDevice } from '@/utils/mobileDetect'
 
 // Importar escena dinámicamente para evitar SSR issues
 const GameScene = dynamic(() => import('@/components/GameScene'), {
@@ -11,23 +12,24 @@ const GameScene = dynamic(() => import('@/components/GameScene'), {
       <div className="loading-spinner"></div>
       <p>PREPARANDO EXPERIENCIA DE VUELO...</p>
       <p style={{ fontSize: '0.8rem', marginTop: '20px', color: '#888' }}>
-        Cargando modelo de abeja, terreno y cielo...
+        Preparando el vuelo...
       </p>
     </div>
   )
 })
 
 export default function GamePage() {
-  const [isReady, setIsReady] = useState(false)
+  const [mobile, setMobile] = useState<boolean | null>(null)
 
   useEffect(() => {
     // Pequeño delay para asegurar que todo esté listo
-    setTimeout(() => setIsReady(true), 500)
+    const timer = setTimeout(() => setMobile(isMobileDevice()), 500)
+    return () => clearTimeout(timer)
   }, [])
 
   return (
     <main style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
-      {isReady && <GameScene />}
+      {mobile !== null && <GameScene mobile={mobile} />}
     </main>
   )
 }

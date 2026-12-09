@@ -1,5 +1,5 @@
 // JarBees: The Game - Service Worker
-const CACHE_NAME = 'jarbees-game-v7'
+const CACHE_NAME = 'jarbees-game-v8'
 
 const PRECACHE_ASSETS = [
   './',
@@ -11,14 +11,10 @@ const PRECACHE_ASSETS = [
   './icons/apple-touch-icon.png',
   './icons/jarbees_game_logo.png',
   './models/bee.jb3d',
-  './models/colibri.jb3d',
   './models/butterfly.jb3d',
-  './models/iron_man.jb3d',
   './audio/bee_buzz.wav',
   './audio/colibri_flutter.wav',
   './audio/butterfly_flutter.wav',
-  './audio/iron_man_thruster.wav',
-  './audio/auren_flight.wav',
   './audio/ambient_music.wav',
   './audio/wind_loop.wav'
 ]
@@ -41,7 +37,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames
-          .filter((name) => name !== CACHE_NAME)
+          .filter((name) => name.startsWith('jarbees-game-') && name !== CACHE_NAME)
           .map((name) => caches.delete(name))
       )
     })
