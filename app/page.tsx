@@ -97,6 +97,7 @@ export default function HomePage() {
         </div>
 
         <div className="home-footer">
+          <a href="https://cafecito.app/ifernandez89" target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '44px', color: '#ffe08a' }}><span aria-hidden="true">&#9749;</span> Cafecito</a>
           <p>Controles: ⬆️⬇️⬅️➡️ o WASD | Táctil en dispositivos móviles</p>
           <p style={{ marginTop: '6px' }}>
             Inspirado por REZ • Journey • Simulación Contemplativa
